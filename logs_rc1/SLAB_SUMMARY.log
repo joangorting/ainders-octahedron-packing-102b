@@ -1,0 +1,24 @@
+=== EXACT RATIONAL ZERO-ULP-GAP SLAB CHAIN & PROVENANCE VERIFICATION ([0, +inf)) FOR TAO 102b ===
+  Certificate    : cert_102b_record.json (sha256=7b9dd9f41aa20d09..., raw<=0.967570058, eff<=0.979959080)
+  Header         : cert_102b_record.h (sha256=393a8c7ebc10b118...)
+  C++ Source     : certify_102b_tm3.cpp (sha256=09b9083055e01013...)
+  Binary         : sha256=bbe3304dc718de48... (RECORDED in RUN_PROVENANCE.json; NOT re-verified here; FMA=0 and 23066 insns are self-reported, arm64)
+  Inner Analytic : [0, 1.159608016)  (exact Q: 3*r0_lo^2 < 4*(1+17/4000)^2 PASS)
+  Slab  0 (SLAB    ): r in [1.159000000, 1.350000000] | hex=[0x1.28b4395810624p+0, 0x1.599999999999ap+0] | Q-overlap=+6.080e-04 | nodes= 357466823 | maxD=55 | wall=1281.49s -> PASS
+  Slab  1 (SLAB    ): r in [1.350000000, 1.550000000] | hex=[0x1.5999999999999p+0, 0x1.8cccccccccccdp+0] | Q-overlap=+2.220e-16 | nodes= 288329499 | maxD=53 | wall=1321.64s -> PASS
+  Slab  2 (SLAB    ): r in [1.550000000, 1.750000000] | hex=[0x1.8ccccccccccccp+0, 0x1.cp+0] | Q-overlap=+2.220e-16 | nodes= 166873242 | maxD=53 | wall= 697.89s -> PASS
+  Slab  3 (SLAB    ): r in [1.750000000, 1.950000000] | hex=[0x1.cp+0, 0x1.f333333333334p+0] | Q-overlap=+0.000e+00 | nodes=  68746601 | maxD=32 | wall= 270.70s -> PASS
+  Slab  4 (SLAB    ): r in [1.950000000, 2.150000000] | hex=[0x1.f333333333333p+0, 0x1.1333333333334p+1] | Q-overlap=+2.220e-16 | nodes= 136964057 | maxD=24 | wall= 505.67s -> PASS
+  Slab  5 (SLAB    ): r in [2.150000000, 2.400000000] | hex=[0x1.1333333333333p+1, 0x1.3333333333334p+1] | Q-overlap=+4.441e-16 | nodes= 241328901 | maxD=25 | wall= 876.26s -> PASS
+  Slab  6 (SLAB    ): r in [2.400000000, 2.700000000] | hex=[0x1.3333333333333p+1, 0x1.599999999999ap+1] | Q-overlap=+4.441e-16 | nodes= 323958316 | maxD=28 | wall=1185.71s -> PASS
+  Slab  7 (SLAB    ): r in [2.700000000, 3.050000000] | hex=[0x1.5999999999999p+1, 0x1.8666666666667p+1] | Q-overlap=+4.441e-16 | nodes= 268677463 | maxD=29 | wall= 978.41s -> PASS
+  Slab  8 (SLAB    ): r in [3.050000000, 3.500000000] | hex=[0x1.8666666666666p+1, 0x1.cp+1] | Q-overlap=+4.441e-16 | nodes= 474008456 | maxD=31 | wall=1738.18s -> PASS
+  Slab  9 (SLAB    ): r in [3.500000000, 4.200000000] | hex=[0x1.cp+1, 0x1.0cccccccccccdp+2] | Q-overlap=+0.000e+00 | nodes= 159190612 | maxD=21 | wall= 575.96s -> PASS
+  Slab 10 (SLAB    ): r in [4.200000000, 5.500000000] | hex=[0x1.0ccccccccccccp+2, 0x1.6p+2] | Q-overlap=+8.882e-16 | nodes=  36229274 | maxD=19 | wall= 130.15s -> PASS
+  Slab 11 (TAIL_TAU): r in [5.500000000,        +inf] | hex=[0x0p+0, 0x1.745d1745d1746p-3] | Q-overlap=+1.527e-16 | nodes=   3299304 | maxD=15 | wall=  10.76s -> PASS
+
+[ALL 12/12 SLABS PASS] ZERO ULP GAPS ON [0, +inf) x C_{O_h} x V_O (2,304x exact fundamental domain)!
+  Startup soundness audits  : 12/12 slabs passed same fixed-seed 2,000-point sanity audit
+  Total certified B&B nodes : 2,525,072,548 (terminal leaves=1,270,341,984, maxD=55 < 72, uncert=0)
+  Leaf breakdown            : neg=901,247,098, ov=306,274,341, sym=47,454,885, dom=15,365,660, internal_skip=40,146,859
+  Total wall time           : 9572.82s (159.55 min)

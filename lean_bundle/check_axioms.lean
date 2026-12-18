@@ -1,0 +1,32 @@
+import Tao102b
+
+#print axioms Tao102b.monicLegendreCoeff_recurrence
+#print axioms Tao102b.lap_legendreSolid_eq_zero
+#print axioms Tao102b.lap_spinCovariant_eq_zero
+#print axioms Tao102b.bombieri_legendreSolid_eq_monicLegendre
+#print axioms Tao102b.bombieri_spinCovariant_eq_legendre
+#print axioms Tao102b.gaussian_factor2_exponent_identity
+#print axioms Tao102b.ohVerts6_spin1_eval
+#print axioms Tao102b.ohVerts6_spin1_bombieri
+#print axioms Tao102b.ldlt_quadForm_nonneg
+#print axioms Tao102b.ldlt_quadForm_pos
+#print axioms Tao102b.checkBareissPD_sound
+#print axioms Tao102b.checkBareissPD_scaled_sound
+#print axioms Tao102b.recenterEvenPolyQ_eval_eq
+#print axioms Tao102b.ohAxis_orthonormal
+#print axioms Tao102b.octFaces8_normSq_eq_three
+#print axioms Tao102b.ohFundDomainFactor_eq
+#print axioms Tao102b.ohSymmetryFactor_eq
+#print axioms Tao102b.pi32_lo_sq_lt_pi_lo_cube
+#print axioms Tao102b.sqrt2m1_enclosure
+#print axioms Tao102b.cert102b_S0_pd
+#print axioms Tao102b.cert102b_S1_pd
+#print axioms Tao102b.cert102b_S2_pd
+#print axioms Tao102b.cert102b_S3_pd
+#print axioms Tao102b.cert102b_raw_matches_json
+#print axioms Tao102b.cert102b_eff_matches_json
+#print axioms Tao102b.cert102b_strict_improvement_chain
+#print axioms Tao102b.cert102b_gap_closure_gt_322_permille
+#print axioms Tao102b.cert102b_inner_overlap_junction
+#print axioms Tao102b.cert102b_master_witness
+#print axioms Tao102b.tao_102b_conditional_packing_bound

@@ -1,0 +1,5 @@
+[PASS 1/5] Exact rational LDL^T PSD (59/59 pivots > 0): S0(15/15>0, min=8.54e-16), S1(20/20>0, min=1.62e-14), S2(12/12>0, min=3.66e-15), S3(12/12>0, min=4.28e-14)
+[PASS 2/5] Exact Q volume (4/3) + bound: raw <= 0.967570058, eff (eps=17/4000) <= 0.979959080
+[PASS 3/5] Independent exact-Q Stein contraction + u<->v symmetry + O_h parity matches JSON bit-for-bit (10/10 non-zero E-groups + 32 S-groups)
+[PASS 4/5] Outward-rounding soundness verified on 504 raw + 10626 exact-Q slab-recentered intervals (11 slabs) + sqrt(2)-1!
+[PASS 5/5] Analytic inner overlap proved for all r < (2/sqrt(3))*(1+17/4000) ~= 1.159608016 (exact Q: 3*r_lo^2 < 4*(1+eps)^2 for r_lo=1.159000); ALL 5/5 EXACT GATES PASS!
