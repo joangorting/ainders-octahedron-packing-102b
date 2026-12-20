@@ -1,0 +1,7 @@
+[PASS 1/7] Exact rational LDL^T PSD (119/119 pivots > 0): S0(19/19>0, min=8.72e-16), S1(26/26>0, min=7.20e-14), S2(15/15>0, min=4.65e-15), S3(15/15>0, min=3.18e-14), S4(9/9>0, min=3.19e-12), F4_S2(11/11>0, min=9.33e-16), F4_S3(15/15>0, min=7.88e-15), F4_S4(9/9>0, min=4.77e-13)
+[PASS 2/7] Exact Q volume (V_Q=4/3) + Machin pi^3 lower bound: raw <= 0.972854901, eff(eps=0) <= 0.972854901 (< 0.972912750)
+[PASS 3/7] Independent exact-Q E_3 + F_4 contraction + explicit (p,q) symmetry + fold spot-check (920/920 == 0 error)
+[PASS 4/7] Recomputed 42 canonical E_3 polynomials match JSON bit-for-bit across all k=0..13!
+[PASS 5/7] STRICT full-file grammar + SQRT2_M1_IV/T_OH_HI + header soundness PASS: Collar header (11 slabs, 588 raw + 12474 slab exact-Q intervals, eps=0) + Bulk header (11 slabs, 588 raw + 12474 slab exact-Q intervals, r_lo=1.165000, eps_lo=0.010000)!
+[PASS 6/7] Exact Q bulk inner overlap PASS from header (3*(1.165000)^2 = 4.071675 < 4*(1+eps_lo)^2 = 4.080400)!
+[PASS 7/7] Exact-Q 180-deg twisted-face regression PASS (z=1: P=-4.5931e-03, z=1001/1000: P=-1.1530e-01) — ALL 7/7 EXACT GATES PASS!

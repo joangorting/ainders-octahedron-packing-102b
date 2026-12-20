@@ -1,0 +1,7 @@
+==============================================================================
+102b SELF-CONTAINED CONSTRUCTIVE 2-CHART COVERAGE & SYMMETRY CHECK
+==============================================================================
+  Chart_FV active: 3917/9008 (43.5%) | mapped: 3917/3917 | max errs: du=9.29e-16, dR=1.52e-15, dr=1.33e-15 | max(ua^2+ub^2)=2.0000
+  Chart_EE active: 5091/9008 (56.5%) | mapped: 5091/5091 | max errs: du=1.04e-15, dR=1.50e-15, dr=1.55e-15 | max(ua^2+ub^2)=1.5635
+  ZERO-OVERLAP-LEAKAGE AUDIT (5,000 random pts each): Chart_FV leaks=0/5000, Chart_EE leaks=0/5000
+[PASS] 102b 2-Chart Zero-Inflation Collar Coverage & Zero-Leakage Audit: 100% PASS!

@@ -1,0 +1,4 @@
+SOUNDNESS AUDIT PASS (TM guards M1/M2/M3/M5 + 1500 finite + 1500 TAIL_TAU = 3000 pts, sym=6 ov=6 slem=0 verified!)
+COVERED_TAU_HEX=[0x0p+0, 0x1.745d1745d1746p-3] (strictly covers r in [0x1.6p+2, inf], dec=[5.500000000, inf])
+TAIL_TAU [0.000000, 0.181818] (640/640 roots, shard 0/1, 4 threads): wall=730.709s (est_full=730.71s) | nodes=50908721 (69670/s) maxD=21 | neg=24618200 ov=0 sym=629194 skip=0 dom=434413 uncert=0 tree_ok=1 -> PASS
+PROVENANCE: header=cert_102b_f4_record_bulk_eps01.h hdr_sha256=fcd591af3ef98d6b84899b1568b34fe73dbd15f70d0715845074204ede2591aa src_sha256=f72d0efd41057226d14ef0150e0adef1334d4376f6da957476a9556987860774 bin_sha256=5e93a9af23f8f3517f072d84d1600aac9b4c959506f1e5d38111d14e4c33a69a

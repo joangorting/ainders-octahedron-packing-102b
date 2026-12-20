@@ -1,11 +1,11 @@
 Dual Licensing Notice
 =====================
 
-1. Software, Verification Scripts, C++ Certifier, Certificate Data, and Lean 4.34.1 Formalization
+1. Software, Verification Scripts, C++ Certifiers, Certificate Data, and Lean 4 Formalization
    (MIT License)
 
-The C++ certifier and both Python verifiers include material adapted from
-Chucheng Xiang, dodecahedron-packing-bounds, proof_s28_s5, v1.0.0.
+The bulk C++ certifier and verification tooling include material adapted from
+Chucheng Xiang, dodecahedron-packing-bounds, proof_s28_s5, v1.0.0:
 https://github.com/xccElephant/dodecahedron-packing-bounds/tree/8ee13e80c7379ed272e8237c00f8a4f1a500e9bd/proof_s28_s5
 
 Copyright (c) 2026 Chucheng Xiang
@@ -29,7 +29,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-2. Manuscript Text, Tables, and Exposition (`paper/main.tex`, `paper/main.pdf`, `paper/references.bib`)
+2. Manuscript Text, Tables, and Exposition (`paper/tao_102b_v2_octahedra.tex`, `paper/tao_102b_v2_octahedra.pdf`)
    (Creative Commons Attribution 4.0 International — CC BY 4.0)
 
 Copyright (c) 2026 Anders Houlberg. Licensed under CC BY 4.0

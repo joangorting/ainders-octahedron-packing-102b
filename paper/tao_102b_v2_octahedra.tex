@@ -1,0 +1,427 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\SO}{\mathrm{SO}(3)}
+\newcommand{\SE}{\mathrm{SE}(3)}
+\newcommand{\Oh}{O_h}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\tr}{\operatorname{tr}}
+
+\title{A Zero-Inflation Upper Bound $\delta_{\mathrm{pack}}(O) \le 0.972854901$\\
+for Congruent Packings of Regular Octahedra in $\R^3$}
+\author{Anders Houlberg\\
+\small Ainders Math Lab, Copenhagen, Denmark\\
+\small \href{mailto:anders@ainders.dk}{\texttt{anders@ainders.dk}}\quad \href{https://orcid.org/0009-0001-5943-3957}{ORCID: 0009-0001-5943-3957}}
+\date{Version 2.0.0 --- 20 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that the maximum congruent packing density of regular octahedra $O \subset \R^3$ under rigid motions in $\SE$ satisfies
+\[
+  \delta_{\mathrm{pack}}(O) \le 0.972854901
+  \qquad\text{(exact rational ceiling } 0.972854900519201\ldots\text{)}.
+\]
+As an immediate corollary, the maximum translative packing density satisfies $\delta_T(O) \le \delta_{\mathrm{pack}}(O) \le 0.972854901$, strictly improving upon the translative upper bound $\delta_T(O) \le 0.972912750$ of Dostert, Guzm\'an, Oliveira Filho, and Vallentin~\cite{Dostert2017} as well as our earlier congruent bound $\delta_{\mathrm{pack}}(O) \le 0.979959080$ (\texttt{v1.0.0}).
+Our proof combines an $8$-block, $119$-pivot multi-spin ($E_3 + F_4$, $\ell \le 4$) positive-type witness in the Oliveira Filho--Vallentin $\SE$ linear programming framework~\cite{OliveiraVallentin2019} with a zero-inflation ($\Delta = 0$) two-chart algebraic facet-collar decomposition covering all contact geometries with zero overlap leakage and a $12$-slab bulk-and-tail branch-and-bound certifier.
+Every algebraic folding identity ($46/46$ $F_4 \to E_3$ and $10/10$ $E_3$ reductions) is proved symbolically with zero sampling in $\Z[u_1,u_2,u_3,t_1,t_2,t_3]$; Bareiss soundness, positive definiteness of all $8$ integer PSD blocks ($119/119$ pivots), the exact rational bound formula and Machin partial-sum inequalities, the $\sqrt{2}-1$ enclosure, and the collar-to-bulk seam inequality are formally verified in Lean~4 (\texttt{leanchecker}, zero \texttt{sorry}, standard axioms only); and the $6$-dimensional non-positivity certificate is executed in zero-FMA hardware-directed IEEE-754 \texttt{FE\_UPWARD} interval arithmetic on Apple Silicon (\texttt{arm64}) with strict provenance binding, external soundness harnesses covering all $27$ collar and $29$ bulk code paths, and $49$ adversarial negative controls and compiled C++ mutations.
+\end{abstract}
+
+\section{Main Result and Scope of the Claim}
+
+Let
+\[
+  O := \{ y = (y_1, y_2, y_3) \in \R^3 : |y_1| + |y_2| + |y_3| \le 1 \}
+\]
+be the regular octahedron normalized to \emph{unit circumradius} $R_{\mathrm{out}} = 1$. Its inradius is $r_{\mathrm{in}} = 1/\sqrt{3}$, its $8$ unit outward face normals are $\frac{1}{\sqrt{3}}(\pm 1, \pm 1, \pm 1)$, its $6$ vertices are $\pm e_1, \pm e_2, \pm e_3$, its $12$ edges are parallel to the $6$ unit directions $\frac{1}{\sqrt{2}}(e_i \pm e_j)$ ($i < j$), its support function is $h_O(w) = \|w\|_\infty = \max(|w_1|,|w_2|,|w_3|)$, and its volume is
+\[
+  \vol(O) = 8 \cdot \frac{1}{6} = \frac{4}{3}.
+\]
+Because packing density is invariant under uniform scaling, this normalization determines the same optimal densities as any other scaling. Since $O = -O$, the Minkowski difference body governing non-overlap of two congruent copies $O$ and $x + RO$ ($x \in \R^3$, $R \in \SO$) is the Minkowski sum $O - RO = O + RO$. Two copies have disjoint interiors if and only if $x \notin \operatorname{int}(O + RO)$, which in spherical coordinates $x = r u$ ($r \ge 0$, $u \in S^2$) reads $r \ge r_c(u, R)$, where the exact contact radius is
+\begin{equation}\label{eq:rc}
+  r_c(u, R)
+  := \inf_{\substack{w \in \R^3 \setminus \{0\}\\ w \cdot u > 0}}
+     \frac{h_O(w) + h_{RO}(w)}{w \cdot u}
+  = \min_{\substack{w \in \mathcal{N}(R)\\ w \cdot u > 0}}
+     \frac{\|w\|_\infty + \|R^T w\|_\infty}{w \cdot u}.
+\end{equation}
+Here $\mathcal{N}(R)$ is the finite set of candidate facet normals of $O + RO$, consisting of the face normals of $O$, the face normals of $RO$, and both signs of every nonzero cross product $\pm(v\times Rv')$, where $v,v'$ range over the six edge-direction representatives listed above. Since $B(0, 1/\sqrt{3}) \subset O \subset B(0, 1)$, we have the universal bounds
+\begin{equation}\label{eq:rc-bounds}
+  \frac{2}{\sqrt{3}} \le r_c(u, R) \le 2 \qquad \forall (u, R) \in S^2 \times \SO.
+\end{equation}
+
+\begin{theorem}[Main Congruent Packing Bound]\label{thm:main}
+Let $\delta_{\mathrm{pack}}(O)$ denote the supremum upper density of all packings of $\R^3$ by congruent copies $\{x_i + R_i O\}$ with $(x_i, R_i) \in \SE$, and let $\delta_T(O)$ denote the supremum upper density of all translative packings $\{x_i + O\}$. Then
+\[
+  \delta_T(O) \le \delta_{\mathrm{pack}}(O) \le 0.972854901.
+\]
+\end{theorem}
+
+\begin{remark}[Congruent vs.\ Translative Scope]
+Theorem~\ref{thm:main} is a \emph{congruent} ($\SE$) upper bound, which automatically implies the same upper bound for translative packings ($\delta_T(O) \le \delta_{\mathrm{pack}}(O)$). Dostert, Guzm\'an, Oliveira Filho, and Vallentin~\cite{Dostert2017} proved the translative bound $\delta_T(O) \le 0.972912750$ (Table~6, fixed orientation). The benchmark constant 102b permits arbitrary rotations and therefore describes the congruent problem. Our congruent bound strictly improves upon both Dostert et al.'s translative benchmark (by $5.78 \times 10^{-5}$) and our earlier congruent bound $0.979959080$ (\texttt{v1.0.0}~\cite{HouB}, by approximately $7.104 \times 10^{-3}$), while Minkowski's 1904 lattice packing~\cite{Minkowski1904} achieves density $18/19 \approx 0.947368421$.
+\end{remark}
+
+\section{Positive-Type Witness and Normalization Chain}
+
+We apply the $\SE$ linear programming bound of de Oliveira Filho and Vallentin~\cite{OliveiraVallentin2019}. The octahedron is $\Oh$-invariant. Its central symmetry gives $O - RO = O + RO$.
+
+\begin{theorem}[Oliveira Filho--Vallentin~\cite{OliveiraVallentin2019}]\label{thm:ov}
+Let $f : \R^3 \times \SO \to \R$ be continuous, integrable, and of positive type on $\SE$ (for every finite set $\{(x_i, R_i)\}_{i=1}^m \subset \SE$, the matrix $[f(R_i^T(x_j - x_i), R_i^T R_j)]_{i,j}$ is positive semidefinite), with $f(0, I) > 0$ and $\hat{f}(0) := \int_{\R^3} \int_{\SO} f(x, R)\, d\mu(R)\, dx > 0$ (where $\mu$ is normalized Haar measure on $\SO$). If
+\[
+  f(x, R) \le 0 \qquad \text{whenever } \|x\| \ge r_c(x/\|x\|, R),
+\]
+then
+\[
+  \delta_{\mathrm{pack}}(O) \le \vol(O)\,\frac{f(0, I)}{\hat{f}(0)}.
+\]
+\end{theorem}
+
+\subsection{Explicit Multi-Spin Basis Functions and Gram Construction}
+
+Fix the Gaussian scale $\sigma_a = 11/8$. For each spin $\ell \in \{0, 1, 2, 3, 4\}$, let $V_\ell = \mathrm{Sym}^\ell_0(\R^3)$ be the $(2\ell+1)$-dimensional real space of symmetric traceless rank-$\ell$ tensors equipped with the Frobenius inner product and the irreducible orthogonal $\SO$-representation $\rho_\ell(R) = R^{\otimes \ell}$. Let $\SE$ act unitarily on $L^2(\R^3; V_\ell)$ via
+\[
+  (\pi_\ell(x, R)\phi)(y) := \rho_\ell(R)\,\phi\bigl(R^T(y - x)\bigr).
+\]
+For any finite family $\{\phi_i\}_{i=1}^{n_b} \subset L^2(\R^3; V_\ell)$ and any symmetric positive semidefinite matrix $W^{(b)} \succeq 0$ of size $n_b \times n_b$, the matrix-coefficient Gram form
+\[
+  f_b(x, R) := \sum_{i,j=1}^{n_b} W^{(b)}_{ij} \langle \phi_i, \pi_\ell(x, R)\phi_j \rangle_{L^2(\R^3; V_\ell)}
+\]
+is continuous, integrable (for Schwartz $\phi_i$), and of positive type on $\SE$ because $W^{(b)} = L_b L_b^T$ exhibits $f_b$ as a positive linear combination of diagonal matrix coefficients $\langle \psi_k, \pi_\ell(x, R)\psi_k \rangle$.
+
+Our witness $f = \sum_{b \in \mathcal{B}} f_b$ sums $8$ blocks totaling $\sum_b n_b = 119$ basis functions, each of the form
+\[
+  \phi(y) = \psi(2\sigma_a y)\, e^{-2\sigma_a^2 \|y\|^2},
+\]
+where the polynomial factor $\psi : \R^3 \to V_\ell$ is defined explicitly using coordinate axes $E_3 = \{e_1, e_2, e_3\}$, tetrahedral face-normal axes
+\[
+  F_4 = \{n_1, n_2, n_3, n_4\} = \tfrac{1}{\sqrt{3}}\bigl\{(1,1,1),(1,-1,-1),(-1,1,-1),(-1,-1,1)\bigr\},
+\]
+and the orthogonal projection $\Pi_\ell : (\R^3)^{\otimes \ell} \to V_\ell$. For unit vectors $v,w$,
+\[
+  \langle \Pi_\ell(v^{\otimes \ell}), \Pi_\ell(w^{\otimes \ell})\rangle
+  = \tilde{P}_\ell(v\cdot w),
+\]
+where $\tilde{P}_\ell$ is the monic Legendre polynomial of degree $\ell$. The blocks are as follows.
+\begin{itemize}
+  \item \textbf{Block $S_0$} ($\ell=0$, $n=19$): for $(a,m)$ with $m=0$, $\psi_{a,0}(z) = \|z\|^{2a}$; for $m \in \{4,6,8\}$, $\psi_{a,m}(z) = \|z\|^{2a}\sum_{i=1}^3 z_i^m$.
+  \item \textbf{Block $S_1$} ($\ell=1$, $n=26$): for $(\mathrm{g}, a, m)$, $\psi_{\mathrm{g},a,m}(z) = \|z\|^{2a}\sum_{i=1}^3 z_i^m e_i$; for $(\mathrm{eg1}, a, m)$, $\psi_{\mathrm{eg1},a,m}(z) = \|z\|^{2a}(\sum_{i=1}^3 z_i^m) z$.
+  \item \textbf{Blocks $S_2, S_3, S_4$} ($\ell \in \{2,3,4\}$, $n=15,15,9$): $\psi^{(\ell)}_{a,k}(z) = \|z\|^{2a}\sum_{i=1}^3 (e_i \cdot z)^k \Pi_\ell(e_i^{\otimes \ell})$.
+  \item \textbf{Blocks $F_{4,S_2}, F_{4,S_3}, F_{4,S_4}$} ($\ell \in \{2,3,4\}$, $n=11,15,9$): $\psi^{(F_4,\ell)}_{a,k}(z) = \|z\|^{2a}\sum_{c=1}^4 (n_c \cdot z)^k \Pi_\ell(n_c^{\otimes \ell})$.
+\end{itemize}
+The full index lists are given by \texttt{blocks\_spec} in the witness JSON. The axial powers have the same parity as the tensor spin (for $\mathrm{eg1}$, the sum is even and the vector factor transforms separately). Thus each axis may be reversed without changing its contribution. Every basis function is $\Oh$-equivariant in the appropriate representation, so $f(x, R)$ is invariant under the full $2304$-element symmetry group $G = (\Oh \times \Oh)^+ \rtimes \Z_2$ acting by $(x, R) \mapsto (g_1 x, g_1 R g_2^T)$ ($\det g_1 \det g_2 = +1$) and exchange $(x, R) \mapsto (-R^T x, R^T)$.
+
+\subsection{Exact Normalization Chain}
+
+Substituting $y = w + x/2$ and $t = 2\sigma_a w$ gives $2\sigma_a y = t + \sigma_a x$, $2\sigma_a(y-x) = t - \sigma_a x$, and
+\[
+  2\sigma_a^2\bigl(\|y\|^2 + \|y-x\|^2\bigr) = \|t\|^2 + \sigma_a^2\|x\|^2 = \|t\|^2 + s,
+  \qquad s := \sigma_a^2 \|x\|^2.
+\]
+Hence $dy = (2\sigma_a)^{-3} dt$, and every matrix coefficient evaluates to
+\begin{equation}\label{eq:f-to-P}
+  f(x, R) = \frac{\pi^{3/2}}{8\sigma_a^3}\, e^{-s}\, P(s; u, R),
+\end{equation}
+where
+\[
+  P(s; u, R) = \sum_{b \in \mathcal{B}} \sum_{i,j=1}^{n_b} W^{(b)}_{ij}\,
+  \mathbb{E}_{t \sim \mathcal{N}(0, \frac{1}{2}I_3)}\!\bigl[\langle \psi_i(t+\tilde{x}), \rho_\ell(R)\psi_j(R^T(t-\tilde{x}))\rangle\bigr]
+\]
+with $\tilde{x} = \sigma_a x$ is a polynomial over $\Q$ in $u$, the entries of $R$, and $s = \sigma_a^2 r^2$, of degree at most $13$ in $s$. Within each spin block the basis polynomials have the same parity, so odd powers of $r$ vanish by $t\mapsto-t$.
+
+To compute $\hat f(0)$, first integrate over translations. By absolute integrability of the products of Schwartz functions and the substitution $z=R^T(y-x)$, each integrated matrix coefficient equals
+$\langle\int \phi_i(y)\,dy,\rho_\ell(R)\int \phi_j(z)\,dz\rangle$.
+Now Haar integration projects onto the invariant vectors, giving zero for every $\ell\ge 1$. Only the scalar block $S_0$ survives, giving
+\[
+  \hat{f}(0) = \sum_{i,j=1}^{19} W^{(S_0)}_{ij} \left(\int_{\R^3} \phi_i(y)\,dy\right)\!\left(\int_{\R^3} \phi_j(y)\,dy\right).
+\]
+Setting $z = 2\sigma_a y$ yields $\int_{\R^3} \psi_i(2\sigma_a y) e^{-2\sigma_a^2\|y\|^2} dy = (2\sigma_a)^{-3} (2\pi)^{3/2} \mathbb{E}_{z \sim \mathcal{N}(0, I_3)}[\psi_i(z)] = \frac{\pi^{3/2}}{2\sqrt{2}\sigma_a^3} v_{0,i}$, where $v_{0,i} \in \Z_{>0}$. Setting $\lambda_Q := v_0^T W^{(S_0)} v_0$ and $f_{0,Q} := P(0; u, I)$, we obtain
+\[
+  f(0, I) = \frac{\pi^{3/2}}{8\sigma_a^3} f_{0,Q}, \qquad
+  \hat{f}(0) = \frac{\pi^3}{8\sigma_a^6} \lambda_Q,
+\]
+and therefore every factor of $8$ cancels identically in Theorem~\ref{thm:ov}:
+\begin{equation}\label{eq:exact-bound}
+  \vol(O)\,\frac{f(0, I)}{\hat{f}(0)}
+  = \frac{4}{3}\,\frac{\sigma_a^3\, f_{0,Q}}{\pi^{3/2}\, \lambda_Q}.
+\end{equation}
+We bound $\pi$ from below in exact $\Q$ (with zero trusted floating-point literals) via Machin's identity $\pi = 16\arctan(1/5) - 4\arctan(1/239)$ and alternating Taylor truncation, proving $\pi_{\mathrm{lo}}^3 > 31.00627668029982 > (\pi_{3/2,\mathrm{lo}})^2$ with $\pi_{3/2,\mathrm{lo}} = 5568327996831707 / 10^{15}$. Evaluating~\eqref{eq:exact-bound} with $\pi_{3/2,\mathrm{lo}}$ gives the exact rational upper bound $0.972854900519201\ldots \le 0.972854901$.
+
+To break any circularity in the Stein--Legendre Gaussian contraction algebra, the independent script \texttt{verify\_quadrature\_\allowbreak crosscheck.py} constructs all $119$ basis functions $\phi_i$ and evaluates $f(x, R)$ and $\hat{f}(0)$ directly by $22^3$-node tensor-product Gauss--Hermite quadrature (algebraically exact for polynomials of degree $\le 43$, well above the integrand degree $\le 26$). Across all $10$ critical and generic $\SO$ poses, the direct quadrature matches the $42$-group polynomial $P(s; u, R)$ to scaled relative error $\le 7.46 \times 10^{-10}$, and matches the Cohn--Elkies ratio to relative error $< 10^{-11}$ in the reference run. Here the pointwise error is divided by $\max(1,|P|)$. Values may vary with BLAS reduction order. The script enforces $10^{-9}$ for both comparisons.
+
+\section{Symbolic Algebraic Proof of the \texorpdfstring{$F_4 \to E_3$}{F4 to E3} Folding}
+
+Evaluating $P(s; u, R)$ directly over $42$ canonical $E_3$ invariants ($10$ symmetric $I_4/I_6$ combinations and $32$ Stein groups $S^{(E_3)}_{p,q,d}(u, R) = \sum_{i,j=1}^3 (u_i^p v_j^q + \mathbf{1}_{p\neq q} u_i^q v_j^p) R_{ij}^d$, where $v = -R^T u$) requires expressing all $46$ tetrahedral-axis Stein groups $S^{(F_4)}_{p,q,d}(u, R)$ ($p+d \le 8$, $q+d \le 8$) as exact rational linear combinations of those $42$ $E_3$ invariants, as well as the $10$ Newton/orthogonality reductions used in $E_3$ folding ($d \in \{0,1,2\}$).
+
+\begin{theorem}[Symbolic $F_4 \to E_3$ Folding]\label{thm:fold}
+All $46$ folding identities recorded in \texttt{oh\_f4\_fold\_\allowbreak exact.json} and all $10$ $E_3$ Newton/orthogonality reductions in \texttt{fold\_oh\_entry} hold identically for all $(u, R) \in S^2 \times \SO$. Moreover, the accumulated contractions $T_{\mathrm{tot}}(k_s, p, q, d)$ of both the $E_3$ and $F_4$ blocks satisfy the exact symmetry $T_{\mathrm{tot}}(k_s, p, q, d) = T_{\mathrm{tot}}(k_s, q, p, d)$ for every tuple.
+\end{theorem}
+
+\begin{proof}
+Consider the rational Cayley parametrization $R(t) = N(t)/D_R(t)$ for $t = (t_1, t_2, t_3) \in \R^3$, where $D_R(t) = 1 + t_1^2 + t_2^2 + t_3^2$ and $N(t) \in \Z[t_1, t_2, t_3]^{3\times 3}$ satisfies $N^T N = D_R^2 I$ and $\det N = D_R^3$ identically in $\Z[t_1, t_2, t_3]$. Its image is the open dense subset $\{R \in \SO : \tr(R) \neq -1\}$ of the connected manifold $\SO$. Set $U_2 := u_1^2 + u_2^2 + u_3^2$ and $V := -N^T u$, so $v = V/D_R$ and $\|V\|^2 = D_R^2 U_2$ identically. For each identity of $u$-degree $2m$, every term of $u$-degree $2r \le 2m$ is homogenized to degree $2m$ by multiplying by $U_2^{m-r}$ (equal to $1$ on $S^2$), and all powers of $D_R$ and rational denominators are cleared to produce two elements of $\Z[u_1, u_2, u_3, t_1, t_2, t_3]$.
+The script \texttt{prove\_oh\_f4\_fold\_symbolic.py} expands both sides in exact sparse multivariate integer polynomial arithmetic over $\Z[u_1, u_2, u_3, t_1, t_2, t_3]$ and verifies that their difference is the zero polynomial for all $10/10$ $E_3$ reductions and all $46/46$ $F_4 \to E_3$ identities (zero sampling). Because two continuous functions on $S^2 \times \SO$ agreeing on the dense subset $S^2 \times \{R \in \SO : \tr(R) \neq -1\}$ agree everywhere, all $56$ identities hold identically on $S^2 \times \SO$. Symmetry $T_{\mathrm{tot}}(k_s, p, q, d) = T_{\mathrm{tot}}(k_s, q, p, d)$ is asserted explicitly in \texttt{verify\_exact\_102b\_f4.py} prior to folding.
+\end{proof}
+
+\section{Two-Chart Zero-Inflation Collar Coverage Theorem}
+
+To achieve $\Delta = 0$ (zero inflation, preserving the raw LP bound $0.972854901$ without losing $(1+\varepsilon)^3$), we split the non-overlapping region $\{r \ge r_c(u, R)\}$ into two overlapping regions:
+\begin{itemize}
+  \item \textbf{Collar:} $r = (1 + \tau) r_c(u, R)$ with $\tau \in [0, \tau_{\mathrm{hi}}]$, where $\tau_{\mathrm{hi}} = \texttt{0x1.47b677f6b1a2bp-7} > 1/100$;
+  \item \textbf{Fat Bulk:} $r \ge 1.165$ with $x \notin \operatorname{int}((1+\varepsilon_{\mathrm{lo}})(O+RO))$, where $\varepsilon_{\mathrm{bulk}} = 1/100$ (with outward-rounded header enclosure $[\varepsilon_{\mathrm{lo}}, \varepsilon_{\mathrm{hi}}]$).
+\end{itemize}
+Only the region $r\ge r_c$ needs to be certified. We therefore require the collar charts to cover every contact pose modulo $G$, without including any strict overlap.
+
+\begin{theorem}[Exact Two-Chart Collar Coverage and Zero-Gap Seam]\label{thm:collar}
+Define the two compact algebraic parameter domains:
+\begin{enumerate}
+  \item \textbf{Chart\_FV:} $(u_a, u_b, p, q, t_\psi)$ with $u_a^2 + u_b^2 \le 2$, $0 \le q \le p \le 1$, $t_\psi \in [-1/\sqrt{3}, 1/\sqrt{3}]$, defining $\psi = 2\arctan(t_\psi) \in [-\pi/3, \pi/3]$, $Q_0 = [e_n, e_t, e_b]$ with $e_n = \frac{1}{\sqrt{3}}(1,1,1)$, $e_t = \frac{1}{\sqrt{2}}(1,-1,0)$, $e_b = \frac{1}{\sqrt{6}}(1,1,-2)$,
+  \begin{align*}
+    u &= \frac{e_n + u_a e_t + u_b e_b}{\sqrt{1 + u_a^2 + u_b^2}}, \qquad
+    R = Q_0\, R_x(-\psi)\, A(p, q)^T,\\
+    r_{\mathrm{FV}} &= \left(\frac{1}{\sqrt{3}} + \frac{1}{\sqrt{1+p^2+q^2}}\right)\!\sqrt{1+u_a^2+u_b^2},
+  \end{align*}
+  where $A(p, q) \in \SO$ is the minimal rotation sending $e_1 \mapsto \hat{v} = (1, p, q)/\sqrt{1+p^2+q^2}$, given algebraically with $d = 1 + \hat{v}_1 > 1$ by
+  \[
+    A(p, q) = \begin{pmatrix}
+      \hat{v}_1 & -\hat{v}_2 & -\hat{v}_3\\
+      \hat{v}_2 & 1 - \hat{v}_2^2/d & -\hat{v}_2\hat{v}_3/d\\
+      \hat{v}_3 & -\hat{v}_2\hat{v}_3/d & 1 - \hat{v}_3^2/d
+    \end{pmatrix}.
+  \]
+  \item \textbf{Chart\_EE} (two halves $\sigma \in \{+1, -1\}$): $(u_a, u_b, s_\alpha, t_\theta, s_\phi)$ with $u_a^2 + u_b^2 \le 2$, $0 \le s_\alpha \le s_\phi \le 1/\sqrt{2}$, $t_\theta \in [0, 1]$, defining $\alpha = \arctan(s_\alpha)$, $\phi = \arctan(s_\phi) \in [0, \arctan(1/\sqrt{2})]$, $\cos\theta = \sigma\frac{1-t_\theta^2}{1+t_\theta^2}$, $\sin\theta = \frac{2t_\theta}{1+t_\theta^2}$ ($\theta \in [0, \pi]$), $B_0 = [e_0, f_2, f_1]$ with $e_0 = \frac{1}{\sqrt{2}}(1,1,0)$, $f_2 = (0,0,1)$, $f_1 = \frac{1}{\sqrt{2}}(1,-1,0)$, $w(\alpha) = \cos\alpha\, f_1 - \sin\alpha\, f_2$, $b_2(\alpha) = \sin\alpha\, f_1 + \cos\alpha\, f_2$,
+  \begin{align*}
+    u &= \frac{u_a e_0 + u_b b_2(\alpha) + w(\alpha)}{\sqrt{1+u_a^2+u_b^2}}, \qquad
+    R = B_0\, R_x(\alpha)\, R_z(\theta)\, R_x(\phi)\, B_0^T,\\
+    r_{\mathrm{EE}} &= \frac{\cos\alpha + \cos\phi}{\sqrt{2}}\,\sqrt{1+u_a^2+u_b^2}.
+  \end{align*}
+\end{enumerate}
+Then:
+\begin{enumerate}
+  \item[(a)] \textbf{(Zero Overlap Leakage)} At every point of \emph{Chart\_FV}, $r_{\mathrm{FV}} \ge r_c(u, R)$; at every point of \emph{Chart\_EE}, $r_{\mathrm{EE}} \ge r_c(u, R)$.
+  \item[(b)] \textbf{(Complete Coverage)} Every contact pair $(u, R) \in S^2 \times \SO$ is $G$-equivalent to a point in either \emph{Chart\_FV} with $r_{\mathrm{FV}} = r_c(u, R)$ or \emph{Chart\_EE} with $r_{\mathrm{EE}} = r_c(u, R)$.
+  \item[(c)] \textbf{(Zero-Gap Collar-to-Bulk Seam)} Every non-overlapping $(x, R) \in \R^3 \times \SO$ with $\|x\| \ge r_c(u, R)$ is $G$-equivalent either to a collar point $(1+\tau)r_{\mathrm{chart}} u$ ($\tau \in [0, \tau_{\mathrm{hi}}]$) on \emph{Chart\_FV} or \emph{Chart\_EE}, or to a bulk point with $r \ge 1.165$ and $x \notin \operatorname{int}((1+\varepsilon_{\mathrm{lo}})(O+RO))$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} On Chart\_FV, $w = e_n$ satisfies $h_O(e_n) = 1/\sqrt{3}$, $R^T e_n = A(p,q) R_x(\psi) Q_0^T e_n = A(p,q) e_1 = \hat{v}$ so $h_{RO}(e_n) = \|\hat{v}\|_\infty = 1/\sqrt{1+p^2+q^2}$ (since $0 \le q \le p \le 1$), and $u \cdot e_n = 1/\sqrt{1+u_a^2+u_b^2} > 0$. By~\eqref{eq:rc}, $r_c(u, R) \le (h_O(e_n) + h_{RO}(e_n))/(u \cdot e_n) = r_{\mathrm{FV}}$.
+On Chart\_EE, $w = w(\alpha) = B_0 R_x(\alpha) e_3$ satisfies $w(\alpha) = (\cos\alpha/\sqrt{2}, -\cos\alpha/\sqrt{2}, -\sin\alpha)$, so $h_O(w(\alpha)) = \max(|\cos\alpha|/\sqrt{2}, |\sin\alpha|) = \cos\alpha/\sqrt{2}$ because $0 \le \tan\alpha = s_\alpha \le 1/\sqrt{2}$. Similarly $R^T w(\alpha) = B_0 R_x(-\phi) R_z(-\theta) e_3 = B_0 R_x(-\phi) e_3 = w(-\phi)$, so $h_{RO}(w(\alpha)) = \cos\phi/\sqrt{2}$, and $u \cdot w(\alpha) = 1/\sqrt{1+u_a^2+u_b^2} > 0$. By~\eqref{eq:rc}, $r_c(u, R) \le r_{\mathrm{EE}}$.
+
+\emph{Part (b).} Choose a facet of $O+RO$ containing $r_c(u,R)u$, with outward unit normal $w$. Then $w\cdot u>0$.
+Writing $F_O(w)$ for the exposed face, this facet equals $F_O(w)+R F_O(R^T w)$.
+If either summand is two-dimensional, we can use its face normal and \emph{any} supporting vertex of the other summand to compute the support value. This includes face--face and face--edge contacts.
+Otherwise both summands must be edges with nonparallel directions, since their sum is two-dimensional.
+
+\emph{Case 1 (a face normal).} If necessary, exchange the bodies and apply $(-I,-I)$ to make $w$ a face normal of $O$.
+Choose proper rotations $g_1,g_2\in\Oh$ sending $w$ to $e_n$ and a supporting vertex of $O$ at $R^T w$ to $e_1$, respectively. Replace $(u,R)$ by $(g_1u,g_1 R g_2^T)$.
+The stabilizer $H_{\mathrm{FV}} = (\mathrm{Stab}_{\Oh}(e_n) \times \mathrm{Stab}_{\Oh}(e_1))^+$ has order $(6 \cdot 8)/2 = 24$. Its right factor $\mathrm{Stab}_{\Oh}(e_1) \cong D_4$ permutes and flips the signs of the second and third components of $R^T e_n$, putting $R^T e_n \propto (1, p, q)$ with $0 \le q \le p \le 1$; matching determinants uses an improper reflection in $\mathrm{Stab}_{\Oh}(e_n)$ fixing $e_n$. The remaining proper stabilizer $C_3 \subset \mathrm{Stab}_{\Oh\cap\SO}(e_n)$ rotates about $e_n$ by multiples of $2\pi/3$, translating $\psi$ into $[-\pi/3, \pi/3]$, i.e., $t_\psi = \tan(\psi/2) \in [-1/\sqrt{3}, 1/\sqrt{3}]$. Finally, since $h_O(e_n) = 1/\sqrt{3}$ and $h_{RO}(e_n) = \|\hat{v}\|_\infty \ge 1/\sqrt{3}$ (as $\|\hat{v}\|_2 = 1$), we have $h_{O+RO}(e_n) \ge 2/\sqrt{3}$, while $r_c \le 2$ by~\eqref{eq:rc-bounds}. Hence $u \cdot e_n = h_{O+RO}(e_n)/r_c \ge 1/\sqrt{3}$, which is equivalent to $1 + u_a^2 + u_b^2 = (u \cdot e_n)^{-2} \le 3$, i.e., $u_a^2 + u_b^2 \le 2$.
+
+\emph{Case 2 (edge--edge).}
+By transitivity on edges, apply proper octahedral rotations to send the two exposed edges in their respective body frames to the segment $[e_1,-e_2]$.
+Its midpoint is a positive multiple of $f_1$ and its direction is $e_0$. Its normal cone consists of vectors $(z,-z,t)$ with $z\ge |t|$, hence has angular half-width $\alpha_0=\arctan(1/\sqrt2)$.
+Use $B_0$ coordinates for both bodies in the next calculation, so $R$ denotes $B_0^T R B_0$ locally. Every diagonal sign change in these coordinates is a signed coordinate permutation in the original coordinates.
+In this frame, write $w=R_x(\alpha)e_3$, $R^T w=R_x(-\phi)e_3$ and allow both angles to be signed.
+Then $R_x(-\alpha)R R_x(-\phi)$ fixes $e_3$, so $R=R_x(\alpha)R_z(\theta)R_x(\phi)$ for some $\theta$ modulo $2\pi$.
+If $|\alpha|>|\phi|$, exchange the bodies and apply $(-I,-I)$. This sends $(u,R,w)$ to $(R^Tu,R^T,R^Tw)$ and the angles to $(-\phi,-\theta,-\alpha)$.
+Now set $a=\operatorname{sgn}\alpha$, $b=\operatorname{sgn}\phi$, $s=\operatorname{sgn}(\sin\theta)$, taking zero to have sign $+1$. The frame matrices
+\[
+  L_*=\operatorname{diag}(sb,a,1),\qquad H_*=\operatorname{diag}(sa,b,1)
+\]
+preserve the chosen edge and both have determinant $sab$. Direct multiplication gives
+\[
+  L_*R H_*^T=R_x(|\alpha|)R_z(\theta')R_x(|\phi|),\qquad
+  (\cos\theta',\sin\theta')=(ab\cos\theta,|\sin\theta|).
+\]
+Thus $(u,w,R)\mapsto (L_*u,L_*w,L_*R H_*^T)$ gives $0\le\alpha\le\phi\le\alpha_0$ and $0\le\theta\le\pi$ after relabelling.
+Returning to the original coordinates gives precisely the displayed EE formula.
+Since $\cos\alpha,\cos\phi\ge\sqrt{2/3}$, we have $h_{O+RO}(w)\ge 2/\sqrt{3}$. Thus $u\cdot w\ge 1/\sqrt{3}$ and $u_a^2+u_b^2\le 2$.
+In both cases we have exhibited a representative with $r_{\mathrm{chart}}=r_c$.
+No such representative can be removed by a test proving $r_{\mathrm{chart}}>2$ or a strictly smaller support quotient in another direction $w'$ with $w'\cdot u>0$.
+The remaining chart-domain tests discard only boxes proved to satisfy $u_a^2+u_b^2>2$, $q>p$ in FV, or $s_\alpha>s_\phi$ in EE throughout. Thus they also preserve the chosen representative, including boundary ties.
+
+\emph{Part (c).} Any non-overlapping $(x, R)$ satisfies $r \ge r_c(u, R)$. If $r \le (1 + \tau_{\mathrm{hi}}) r_c(u, R)$, then $(x, R)$ is $G$-equivalent to a collar point by Part~(b). Otherwise $r > (1 + \tau_{\mathrm{hi}}) r_c(u, R) > (1 + \varepsilon_{\mathrm{hi}}) r_c(u, R) \ge (1 + \varepsilon_{\mathrm{lo}}) r_c(u, R)$, so $(x, R)$ lies strictly outside the inflated overlap body $(1+\varepsilon_{\mathrm{lo}})(O + RO)$, and moreover
+\[
+  r > (1 + 1/100)\,\frac{2}{\sqrt{3}} > 1.165,
+\]
+because in exact rational arithmetic (verified in both Lean~4 and \texttt{verify\_exact\_102b\_f4.py}),
+\begin{equation*}
+  3 \cdot \left(\frac{1165}{1000}\right)^2 = 4.071675 < 4.0804 = 4 \cdot \left(1 + \frac{1}{100}\right)^2. \qedhere
+\end{equation*}
+\end{proof}
+
+\subsection{Bulk Fundamental Domain, Exchange Reduction, Overlap Witness, and S-Lemma Pruner}
+
+To certify $P(s; u, R) < 0$ on the fat bulk $r \ge 1.165$ with $x \notin \operatorname{int}((1+\varepsilon_{\mathrm{lo}})(O+RO))$, \texttt{certify\_102b\_\allowbreak bulk.cpp} applies four sound geometric reductions.
+
+\begin{proposition}[Soundness of Bulk Reductions and Contact Pruners]\label{prop:bulk-reductions}
+Every pose $(x, R) \in \R^3 \times \SO$ with $r = \|x\| \ge 1.165$ is $G$-equivalent to a pose $(r u, R)$ in the bulk fundamental domain
+\begin{gather*}
+  u = \frac{(a, b, 1)}{\sqrt{1+a^2+b^2}}, \qquad 0 \le a \le b \le 1,\\
+  R = R_{\mathrm{Cayley}}(t), \qquad |t_i| \le \sqrt{2}-1,\qquad |t_1|+|t_2|+|t_3| \le 1,
+\end{gather*}
+satisfying the exchange inequality $I_4(u) \le I_4(v)$, where $v = -R^T u$ and $I_4(w) = w_1^4 + w_2^4 + w_3^4$. Moreover, for any parameter box $B \subset \R^6$:
+\begin{enumerate}
+  \item[(a)] \textbf{(Domain \& Exchange Prune)} If $B$ lies strictly outside any of the inequalities $a \le b$, $|t_i| \le \sqrt{2}-1$, $\sum_{i=1}^3 |t_i| \le 1$, or $I_4(u) \le I_4(v)$ (verified via outward-rounded interval bounds with \texttt{SQRT2\_M1\_IV.hi}), then $B$ contains no point of the fundamental domain and may be pruned.
+  \item[(b)] \textbf{(Inflated Overlap Witness)} If there exists an explicit witness $y(\delta)$ (midpoint-tracking, affine, or pinned to either body) such that $\|y(\delta)\|_1 < 1 + \varepsilon_{\mathrm{lo}}$ and $\|R(\delta)^T(y(\delta) - x(\delta))\|_1 < 1 + \varepsilon_{\mathrm{lo}}$ hold across all $\delta \in [-1,1]^6$ in rigorous \texttt{TM1} arithmetic, then $x \in \operatorname{int}((1+\varepsilon_{\mathrm{lo}})(O+RO))$ throughout $B$. Each pose with $r\ge r_c$ therefore lies in the collar, up to symmetry. The remaining poses have ordinary interior overlap.
+  \item[(c)] \textbf{(S-Lemma Contact-Boundary Pruner)} Let $g_m(\delta) := \pm c_k(\delta) - (1+\varepsilon_{\mathrm{lo}})$ ($m=1,\dots,16$) denote the $16$ signed face inequalities of the affine witness $y(\delta)$ for membership in $(1+\varepsilon_{\mathrm{lo}})O \cap (x + (1+\varepsilon_{\mathrm{lo}})RO)$. If for every $m \in \{1,\dots,16\}$ either $\sup_{\delta \in [-1,1]^6} g_m(\delta) < 0$ or there exists $\lambda_m > 0$ such that $\sup_{\delta \in [-1,1]^6}(P(\delta) + \lambda_m g_m(\delta)) < 0$, then every $\delta \in [-1,1]^6$ either satisfies $g_m(\delta) < 0$ for all $m$ (hence has inflated interior overlap) or satisfies $P(\delta) < 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Exchange the bodies first if necessary so that $I_4(u)\le I_4(v)$. The function $I_4$ is invariant under signed permutations, so this inequality persists during the following reductions.
+Choose $g\in\Oh$ sending $u$ to the stated chamber by sorting absolute coordinates and let $d=\det g$.
+Choose a proper octahedral rotation $h'$ minimizing the rotation angle of $(dgR)(h')^T$. Put $h=dh'$, so $\det h=d$ and $gRh^T=(dgR)(h')^T\in\SO$.
+Write the latter rotation as a unit quaternion $(c,z)$ with $c\ge0$. For a group rotation through $\gamma\in(0,\pi]$ about a unit axis $n$, minimality against that rotation and its inverse implies
+$|c\cos(\gamma/2)\pm (z\cdot n)\sin(\gamma/2)|\le c$.
+The axes span $\R^3$, hence $c>0$. With $t=z/c$, the constraints become $|t\cdot n|\le\tan(\gamma/4)$.
+The quarter-turns give $|t_i|\le\sqrt2-1$ and the third-turns give $\sum_i|t_i|\le1$. The remaining half-turns add no restrictions since $\|t\|\le\sqrt3(\sqrt2-1)<1$.
+This proves the stated reduction, retaining ties.
+
+Part~(a) follows immediately because the interval bounds enclose the range on $B$. For Part~(b), if $\|y\|_1 < 1+\varepsilon_{\mathrm{lo}}$ and $\|R^T(y-x)\|_1 < 1+\varepsilon_{\mathrm{lo}}$, then $y \in \operatorname{int}((1+\varepsilon_{\mathrm{lo}})O) \cap \operatorname{int}(x + (1+\varepsilon_{\mathrm{lo}})RO)$, so $x \in \operatorname{int}((1+\varepsilon_{\mathrm{lo}})(O + RO))$. Thus $r_c\le r$ implies $0\le r/r_c-1<\varepsilon_{\mathrm{lo}}<\tau_{\mathrm{hi}}$ here. For Part~(c), fix $\delta$ and first suppose all $16$ inequalities are strict. Part~(b)'s pointwise argument gives inflated interior overlap. Otherwise choose a face with $g_m(\delta)\ge 0$. This rules out $\sup g_m<0$, so $P(\delta)\le P(\delta)+\lambda_m g_m(\delta)<0$. Both Taylor models use the same normalized box coordinates. The code rounds $1+\varepsilon_{\mathrm{lo}}$ down, which only increases each $g_m$. It verifies the displayed strict bound with outward rounding for each selected positive finite multiplier. No optimality of the trial multipliers is required.
+\end{proof}
+
+\section{Directed-Rounding Interval Arithmetic, Round-Off Lemma, and Verification Architecture}
+
+Both C++17 certifiers (\texttt{certify\_102b\_\allowbreak collar.cpp} and \texttt{certify\_102b\_\allowbreak bulk.cpp}) execute in IEEE-754 binary64 hardware-directed rounding mode \texttt{FE\_UPWARD}. The flags are \texttt{-O3}, \texttt{-std=c++17}, \texttt{-frounding-math}, and \texttt{-ffp-contract=off}. On each thread, \texttt{start\_tm()} runs a \texttt{volatile}-guarded IEEE-754 directed-rounding self-test checking \texttt{add\_up/dn}, \texttt{sub\_up/dn}, \texttt{mul\_up/dn}, \texttt{div\_up/dn}, gradual underflow, and \texttt{sqrt\_up/dn} enclosures, and \texttt{sqrt\_up} explicitly checks $\operatorname{mul\_dn}(r, r) \ge a$. The bulk certifier and verification tooling adapt material from Xiang~\cite{Xiang2026} (\texttt{proof\_s28\_s5}, commit \texttt{8ee13e8}). Following his disassembly check, all four audited Apple Silicon (\texttt{arm64}, Apple Clang) binaries, including the three used for the $15$ shipped proof logs, were verified by \texttt{audit\_\allowbreak fma.py} to contain zero fused multiply-add instructions ($0$ candidates across $32{,}259$ and $33{,}535$ collar instructions and $33{,}240$ and $33{,}167$ bulk instructions on the two machines, respectively).
+
+\begin{remark}[Platform Execution Provenance and Portability Caveat]\label{rem:platform}
+Lean~4 (\texttt{lean/}) formally verifies the algebraic core (Table~\ref{tab:layers}). All $15$ full certification logs in \texttt{logs/} ($6{,}364{,}839{,}288$ nodes) were executed on Apple Silicon (\texttt{arm64}, macOS, Apple Clang) across two hosts: the primary Mac Studio (collar charts and slabs $0$--$3$, $9$--$11$; \texttt{FMA\_\allowbreak COLLAR.log}, \texttt{FMA\_\allowbreak BULK.log}) and a second Mac Studio \texttt{studio64} (slabs $4$--$8$; \texttt{FMA\_\allowbreak BULK\_\allowbreak S64.log}, compiled from the identical unmodified source with an independently audited zero-FMA executable SHA-256). Independent Linux \texttt{x86\_64} checks verified the archived Apple Silicon runs via their logs and provenance hashes, performed a full fresh Linux GCC replay of \texttt{slab\_9} ($r \in [3.50, 4.20]$), and ran $8$ GCC/Clang spot checks across collar and bulk branches. These Linux checks do not constitute a full fresh Linux recomputation of all $15$ interval trees, and macOS versus Linux Tectonic PDF builds are locally reproducible rather than claimed byte-identical across platforms. A disassembly scan for fused instructions should be accompanied by a check for imported \texttt{fma} symbols.
+\end{remark}
+
+\begin{lemma}[Higham Directed-Rounding Constants for Degree-3 Taylor Models]\label{lem:higham}
+In IEEE-754 binary64 arithmetic under \texttt{FE\_UPWARD} with unit roundoff $u = 2^{-53} \le 1.1103 \times 10^{-16}$ and minimum positive subnormal $\eta = 2^{-1074} \le 5 \times 10^{-324}$, under gradual underflow and without invalid operations, division by zero or overflow, each basic arithmetic operation satisfies $|\operatorname{fl}_{\mathrm{up}}(x \circ y) - (x \circ y)| \le 2u |x \circ y| + \eta$. Setting $\gamma_n^{\mathrm{dir}} := \frac{2nu}{1 - 2nu}$:
+\begin{enumerate}
+  \item Componentwise addition/scaling (\texttt{add2/3/5}, \texttt{scale3\_exact}) performs $n = 1$ operation per coefficient, so total $\ell_1$ roundoff is bounded by $2u \cdot \mathrm{mag} + 56\eta < 10^{-14}\mathrm{mag} + 10^{-290}$ ($>44\times$ safety margin).
+  \item Degree-3 polynomial multiplication (\texttt{mul2/3/5/6}, \texttt{sqr5}, \texttt{mul\_2d\_3d}, \texttt{mul\_\allowbreak 2d\_\allowbreak 5d}, \texttt{mul\_\allowbreak 3d\_\allowbreak 5d}) accumulates at most $8$ products and $7$ additions into any single cubic monomial $x_i x_j x_k$ ($2$ from $c_0 c_3 + c_3 c_0$ and $6$ from $c_1 c_2 + c_2 c_1$), giving $n \le 15$ and $\gamma_{15}^{\mathrm{dir}} \le 3.34 \times 10^{-15} < 10^{-13}$ ($>29\times$ margin for $2$D/$3$D/$5$D; $2 \times 10^{-13}$ for $6$D).
+  \item For each retained coefficient, \texttt{acc\_scaled5\_iv} (given the stored midpoint) and \texttt{add\_\allowbreak ang5\_\allowbreak rad1} each use at most one multiplication and one addition per call ($n\le 2$). The routine \texttt{acc\_mul\_5d\_6d} adds at most eight products to an existing coefficient ($n\le 16$). The common bound is $\gamma_{16}^{\mathrm{dir}} \le 3.56 \times 10^{-15} < 2 \times 10^{-13}$ (the last routine allows $3 \times 10^{-13}$).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Expand each retained coefficient as a sum of products. Along a path of at most $n$ rounded operations, the multiplicative perturbation has magnitude at most $\gamma_n^{\mathrm{dir}}$. For each of the first two items sum absolute contributions, using the input coefficient norms for addition or their product for multiplication. The additive underflow terms of one call sum to at most $84\cdot16(1+2u)^{16}\eta<2000\eta$.
+
+In the collar accumulators let $d$ and $t$ denote the input and computed output coefficient vectors, $M$ the product norm bound, and $e$ the $\ell_1$ error in the retained coefficients of this update. For an interval scalar, its rounded midpoint lies between the endpoints by monotonicity, and the interval radius is charged separately. Writing $g=\gamma_{16}^{\mathrm{dir}}$, we have
+\[
+ e\le g(\|d\|_1+M)+2000\eta,\qquad
+ \|d\|_1\le\|t\|_1+M+e.
+\]
+Consequently $e\le [g(\|t\|_1+2M)+2000\eta]/(1-g)$, within $7.2\cdot 10^{-15}(\|t\|_1+M)+10^{-286}$. This justifies using the \emph{output} norm in both collar updates.
+
+In the bulk, the radial term is added to zero, followed by $9+32$ angular--radial products. The variables are disjoint, so each product contributes at most one term per coefficient. The final \texttt{p\_l1\_bound} bounds the sum $S$ of the input radial norm and all product norms. Even charging the entire accumulation at once gives at most $\gamma_{84}^{\mathrm{dir}} S+10^4\eta$ since $84^2(1+2u)^{84}<10^4$. The last update alone allows $2\cdot 10^{-13} S+10^{-280}$.
+\end{proof}
+
+\subsection{Clean Separation of Verification Layers}
+
+To provide complete transparency for independent referees, Table~\ref{tab:layers} separates what is formally proved in Lean~4, proved symbolically in exact arithmetic, verified by interval arithmetic, and proved on paper.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{7.1cm}@{}}
+\toprule
+Layer & Artifacts / Tools & What Is Verified \\
+\midrule
+Lean 4 Kernel (\texttt{leanchecker}, $0$ \texttt{sorry}) & \texttt{lean/Tao102bV2/*}, \texttt{check\_axioms.lean} & Bareiss soundness; PSD of all $8$ integer blocks ($119/119$ pivots $>0$); rational bound formula from shipped Gram constants \& $v_0$; exact rational Machin partial-sum \& ceiling/Dostert inequalities ($\le 0.972854901 < 0.972912750$); \texttt{SQRT2\_M1\_IV} enclosure; rational seam $3(1.165)^2 < 4(1.01)^2$.\\
+\midrule
+Symbolic / Exact-$\Q$ & \texttt{prove\_oh\_f4\_fold\_\allowbreak symbolic.py}, \texttt{verify\_exact\_102b\_f4.py} & Zero-sampling polynomial proof of $46/46$ $F_4\to E_3$ \& $10/10$ $E_3$ identities in $\Z[u_1,u_2,u_3,t_1,t_2,t_3]$; explicit $(p,q)$ symmetry; strict full-file canonical header grammar; $13{,}062$ header intervals.\\
+\midrule
+Independent Cross-Checks \& External Harnesses & \texttt{verify\_quadrature\_\allowbreak crosscheck.py}, \texttt{verify\_2chart\_collar\_\allowbreak coverage.py}, \texttt{test\_soundness\_\allowbreak \{collar,bulk\}.cpp}, \texttt{test\_negative\_controls.py} & Direct $22^3$ Gauss--Hermite quadrature of Gram form ($< 10^{-11}$ bound err, $< 7.5\times 10^{-10}$ pose err); constructive coverage + zero leakage across $8{,}000$+ poses; external \texttt{\#include}-harnesses verifying all $27$ collar \& $29$ bulk paths (\texttt{slem\_verified} $\ge 50$) on unmodified production sources; $49$ adversarial bypasses \& compiled C++ mutations fail closed.\\
+\midrule
+Hardware Interval B\&B & \texttt{certify\_102b\_collar.cpp}, \texttt{certify\_102b\_bulk.cpp}, \texttt{verify\_full\_cert\_\allowbreak logs\_102b.py} & Zero-FMA \texttt{FE\_UPWARD} TM3 certification of $P < 0$ across $3$ collar charts ($\tau \in [0, 0.010001]$) and $12$ bulk slabs ($r \ge 1.165$) on Apple Silicon \texttt{arm64}, exact \texttt{\_\_int128} tree identity, runtime self-hashed \texttt{bin\_sha256}.\\
+\midrule
+Paper Proofs & Sections~2, 4, \& 5 above & Oliveira Filho--Vallentin $\SE$ LP theorem; analytic Machin $\pi$ series; 2-chart collar coverage Theorem~\ref{thm:collar}; bulk geometric reductions Proposition~\ref{prop:bulk-reductions}; Higham directed-rounding Lemma~\ref{lem:higham}.\\
+\bottomrule
+\end{tabular}
+\caption{Verification architecture and explicit trust boundaries for Tao 102b \texttt{v2.0.0}.}
+\label{tab:layers}
+\end{table}
+
+\section{Hardened Certification Replay Summary}
+
+Table~\ref{tab:replay} records the completed hardened $15/15$ certification replay ($3$ zero-inflation collar charts covering $\tau \in [0, 0.010001]$ and $12$ fat-bulk slabs covering $r \in [1.165, \infty)$), totaling $6{,}364{,}839{,}288$ branch-and-bound nodes across $76{,}868.8\,\mathrm{s}$ cumulative wall time with \texttt{uncert=0}, \texttt{tree\_ok=1}, zero ULP hex endpoint gaps, and runtime self-hashed \texttt{bin\_sha256} cross-checked against zero-FMA disassembly logs across all $15$ runs.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Run & Domain & Roots & Nodes & Pruned / Ov & MaxD & Wall (s) & Status \\
+\midrule
+\texttt{collar\_FV} & Chart\_FV, $\tau \in [0, 0.010001]$ & 1152 & 654,847,376 & 27,997,056 & 52 & 8,323.0 & PASS \\
+\texttt{collar\_EE\_pos} & Chart\_EE ($+$), $\tau \in [0, 0.010001]$ & 1152 & 518,401,576 & 19,368,424 & 52 & 8,744.0 & PASS \\
+\texttt{collar\_EE\_neg} & Chart\_EE ($-$), $\tau \in [0, 0.010001]$ & 1152 & 361,568,230 & 16,266,811 & 55 & 5,224.1 & PASS \\
+\midrule
+\texttt{slab\_0} & $r \in [1.165, 1.35]$ & 640 & 40,353,600 & 13,201,885 & 32 & 633.0 & PASS \\
+\texttt{slab\_1} & $r \in [1.35, 1.55]$ & 640 & 127,610,556 & 29,661,182 & 33 & 2,220.5 & PASS \\
+\texttt{slab\_2} & $r \in [1.55, 1.75]$ & 640 & 248,284,575 & 30,659,848 & 33 & 4,814.3 & PASS \\
+\texttt{slab\_3} & $r \in [1.75, 1.95]$ & 640 & 398,901,084 & 8,630,034 & 32 & 5,918.7 & PASS \\
+\texttt{slab\_4} & $r \in [1.95, 2.15]$ & 640 & 764,793,610 & 1,963 & 30 & 8,580.9 & PASS \\
+\texttt{slab\_5} & $r \in [2.15, 2.40]$ & 640 & 728,776,481 & 0 & 27 & 7,001.0 & PASS \\
+\texttt{slab\_6} & $r \in [2.40, 2.70]$ & 640 & 808,074,461 & 0 & 27 & 7,912.0 & PASS \\
+\texttt{slab\_7} & $r \in [2.70, 3.05]$ & 640 & 1,103,286,284 & 0 & 28 & 10,889.5 & PASS \\
+\texttt{slab\_8} & $r \in [3.05, 3.50]$ & 640 & 496,816,481 & 0 & 26 & 4,865.6 & PASS \\
+\texttt{slab\_9} & $r \in [3.50, 4.20]$ & 640 & 26,944,087 & 0 & 19 & 471.7 & PASS \\
+\texttt{slab\_10} & $r \in [4.20, 5.50]$ & 640 & 35,272,166 & 0 & 20 & 539.8 & PASS \\
+\texttt{slab\_11} & $\tau = 1/r \in [0, 1/5.50]$ ($r \ge 5.50$) & 640 & 50,908,721 & 0 & 21 & 730.7 & PASS \\
+\midrule
+\textbf{Total (15/15)} & Collar and bulk & --- & \textbf{6,364,839,288} & \textbf{145,787,203} & \textbf{55} & \textbf{76,868.8} & \textbf{PASS} \\
+\bottomrule
+\end{tabular}
+\caption{Complete hardened $15/15$ zero-inflation certification replay (\texttt{uncert=0}, \texttt{tree\_ok=1}, zero ULP hex gaps, and runtime \texttt{bin\_sha256} cross-checked against \texttt{audit\_fma.py}; collar charts report non-active-facet \texttt{pruned}, bulk slabs report overlap-witness \texttt{ov}).}
+\label{tab:replay}
+\end{table}
+
+\paragraph{Acknowledgments and AI-Assistance Disclosure.}
+This work was directed and reviewed by Anders Houlberg (Ainders Math Lab, Copenhagen) with AI-assisted mathematical drafting, symbolic/C++/Lean implementation, and independent adversarial verification across OpenAI Codex, Anthropic Claude, and Google Gemini workflows. Every numerical, symbolic, Lean~4, and interval-arithmetic claim is backed by the deterministic, independently re-runnable verification artifacts in this release package.
+
+\medskip\noindent
+{\raggedright
+Zenodo archive (\texttt{v2.0.0}): \url{https://doi.org/10.5281/zenodo.25448100}\\
+Zenodo concept DOI: \url{https://doi.org/10.5281/zenodo.25371348}\\
+GitHub repository (\texttt{v2.0.0}): \url{https://github.com/joangorting/ainders-octahedron-packing-102b}\par}
+
+\clearpage
+\raggedright
+\begin{thebibliography}{9}
+\bibitem{Dostert2017}
+M.~Dostert, C.~Guzm\'an, F.~M.~de Oliveira Filho, and F.~Vallentin,
+\emph{New upper bounds for the density of translative packings of three-dimensional convex bodies with tetrahedral symmetry},
+Discrete \& Computational Geometry \textbf{58} (2017), 449--481.
+\url{https://doi.org/10.1007/s00454-017-9882-y}.
+
+\bibitem{HouB} A.~Houlberg,
+\emph{A certified multi-spin $\SE$ harmonic-analysis upper bound for congruent packings of regular octahedra in $\R^3$}, 2026, \texttt{v1.0.0}. \url{https://doi.org/10.5281/zenodo.25371349}.
+
+\bibitem{OliveiraVallentin2019}
+F.~M.~de Oliveira Filho and F.~Vallentin, \emph{Computing upper bounds for the packing density of congruent copies of a convex body}, in \emph{New Trends in Intuitive Geometry}, Bolyai Soc.\ Math.\ Stud.\ \textbf{27} (2018), 155--188.
+\url{https://doi.org/10.1007/978-3-662-57413-3_7}.
+
+\bibitem{Minkowski1904}
+H.~Minkowski,
+\emph{Dichteste gitterf\"ormige Lagerung kongruenter K\"orper},
+Nachr.\ Ges.\ Wiss.\ G\"ottingen (1904), 311--355.
+
+\bibitem{Xiang2026}
+C.~Xiang, \emph{A Certified $\SE$ Harmonic-Analysis Upper Bound for Congruent Packings of Regular Dodecahedra in $\R^3$}, 2026.
+\url{https://aixiv.online/abs/2612.04086}. Code and certificates under the MIT license at
+\url{https://github.com/xccElephant/dodecahedron-packing-bounds} (\texttt{v1.0.0}).
+\end{thebibliography}
+
+\end{document}

@@ -1,4 +1,0 @@
-SOUNDNESS AUDIT PASS (1000 finite + 1000 TAIL_TAU = 2000 randomized 6D points across C_{O_h} x V_O verified inside [lb, ub]!)
-COVERED_R_HEX=[0x1.28b4395810624p+0, 0x1.599999999999ap+0] (dec=[1.159000000, 1.350000001])
-SLAB [1.159000, 1.350001] (640/640 roots, shard 0/1, 10 threads): wall=1281.486s (est_full=1281.49s) | nodes=357466823 (278948/s) maxD=55 | neg=26055713 ov=147413197 sym=4742840 skip=12266083 dom=1063803 uncert=0 -> PASS
-PROVENANCE: header=cert_102b_record.h hdr_sha256=393a8c7ebc10b118dd598518836dfa4568d1a159a2d73b6cf83564a90fe862f0 src_sha256=09b9083055e01013eab5511562bce228678d2e0de775d2b22026d2ec16d61d7f

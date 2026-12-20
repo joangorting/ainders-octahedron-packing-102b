@@ -1,0 +1,21 @@
+================================================================================
+FULL 102b v2 ZERO-INFLATION CERTIFICATION AUDIT: 100% PASS!
+================================================================================
+  Certified SE(3) bound : delta_pack(O) <= 0.972854901 (implies delta_T(O) <= 0.972854901, Delta = 0)
+  Exact-Q upper bound   : 0.972854900519201
+  vs Dostert et al. 2017: 0.972912750 (translative; improvement: -0.000057849)
+  vs 102b v1.0.0        : 0.979959080 (improvement: -0.007104179)
+  Header bulk eps       : [0.010000000000, 0.010000000000]
+  Collar (3 charts)     : 1,534,817,182 nodes | wall=22291.0s (371.52m) | maxD=55 | tau=[0, 0.010001]
+  Fat Bulk (12 slabs)   : 4,830,022,106 nodes | wall=54577.8s (909.63m) | maxD=33 | r=[1.165, +inf)
+  GRAND TOTAL           : 6,364,839,288 nodes | wall=76868.8s (1281.15m) | uncert=0 everywhere!
+  Verified zero-FMA executable SHA-256s:
+    collar_bins : ['5e2874b99691f76fdde08dc650cf896dc98da674ae613a5309a71ef7dc2b962f', 'a64f4336a2ad86a2ee3327efdf8565ce29e7e2fc9d016064cc12ece65caf42c3']
+    bulk_bins   : ['10d2840252ceadc436cad5adcedb9def0c9a16c546f9fced1d507fb51676b10f', '5e93a9af23f8f3517f072d84d1600aac9b4c959506f1e5d38111d14e4c33a69a']
+  Immutable SHA-256 provenance:
+    json    : fdaaa126910afae1433fe129ba100fa4370eee683274eaf78cb3765f2706c94f
+    fold    : f2c37923ecd58fe44200fd6c5f51a706e45b1a1b88b1ea7310eba330f77f207c
+    col_hdr : 5e37f2ddc00960384d8cc97cbe18d450e0db701d6ddd9cc39aac7ffc5c96700a
+    blk_hdr : fcd591af3ef98d6b84899b1568b34fe73dbd15f70d0715845074204ede2591aa
+    col_cpp : 8b5ad01b32242ba9ede88fb9236b57d976ff9e2e98b53ad638b3af44c7ef4314
+    blk_cpp : f72d0efd41057226d14ef0150e0adef1334d4376f6da957476a9556987860774

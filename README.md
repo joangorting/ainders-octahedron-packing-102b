@@ -1,107 +1,81 @@
-# Certified Upper Bound for Congruent Packings of Regular Octahedra in $\mathbb{R}^3$ (Tao Constant `102b`, `v1.0.0`)
+# Tao Constant 102b (`v2.0.0`) — Congruent Packing Bound for Regular Octahedra
 
 - **Author:** Anders Houlberg (`ORCID: 0009-0001-5943-3957`, `anders@ainders.dk`, Ainders Math Lab, Copenhagen)
-- **Release:** `v1.0.0` (18 December 2026)
-- **Zenodo Version DOI:** https://doi.org/10.5281/zenodo.25371349 (Concept DOI: https://doi.org/10.5281/zenodo.25371348)
-- **GitHub Repository:** https://github.com/joangorting/ainders-octahedron-packing-102b
-- **Verification Archive:** `tao_102b_v1_0_0_verification.zip`
-- **Licensing:** Code, certificates, and Lean 4.34.1 formalizations under MIT (`LICENSE`, preserving Chucheng Xiang's MIT License on adapted `proof_s28_s5` code from `xccElephant/dodecahedron-packing-bounds` `@8ee13e8`); manuscript text and tables under CC BY 4.0.
+- **Release:** `v2.0.0` (20 December 2026)
+- **Zenodo Version DOI:** https://doi.org/10.5281/zenodo.25448100 (Concept DOI: https://doi.org/10.5281/zenodo.25371348)
+- **GitHub Repository:** https://github.com/joangorting/ainders-octahedron-packing-102b (tag `v2.0.0`)
+- **Verification Archive:** `tao_102b_v2_0_0_verification.zip`
 
-**Certified Theorem:** Every congruent packing of regular octahedra $K_{\mathrm{oct}} = \{x \in \mathbb{R}^3 : |x_1| + |x_2| + |x_3| \le 1\}$ in $\mathbb{R}^3$ (allowing arbitrary translations and independent rotations in $\mathrm{SO}(3)$) has upper packing density
-$$\delta_{\max}(K_{\mathrm{oct}}) < 0.979959080 \qquad (\text{exact raw bound } < 0.967570057108,\; s = 11/8,\; \varepsilon = 17/4000).$$
+**Main Theorem:** For the regular octahedron $O = \{y \in \mathbb{R}^3 : |y_1| + |y_2| + |y_3| \le 1\}$ (unit circumradius, inradius $1/\sqrt{3}$, volume $V(O) = 4/3$), the maximum congruent ($SE(3)$) packing density in $\mathbb{R}^3$ satisfies:
+$$\delta_T(O) \le \delta_{\mathrm{pack}}(O) \le 0.972854901$$
+(exact rational upper bound `0.972854900519201...`, zero inflation $\Delta = 0$), strictly improving upon the Dostert–Guzmán–Oliveira Filho–Vallentin (2017) translative bound `0.972912750` and our earlier `v1.0.0` congruent bound `0.979959080` (DOI `10.5281/zenodo.25371349`).
 
-This improves Chucheng Xiang's standing certified bound `0.995449115*` ([`aiXiv:2612.03868`](https://github.com/xccElephant/platonic-packing-bounds), Constant `102b` in the Optimization Problems registry, where `*` denotes a minimal level of available verification) by **`0.015490035`** (`1.549` percentage points)—and improves upon `d3lefts` (GitHub)'s concurrent open PR [`teorth/optimizationproblems#1052`](https://github.com/teorth/optimizationproblems/pull/1052) (`0.990242542*`, 17 Dec 2026, retaining Xiang's witness at `eps = 1/4000`) by **`0.010283462`** (`1.028` percentage points)—closing **`> 32.2%`** of the gap between Xiang's bound and Minkowski's 1904 optimal lattice packing density `18/19 = 0.947368421...`. For fixed-orientation translative packings of regular octahedra, Dostert, Guzmán, de Oliveira Filho, and Vallentin (2017) proved the sharper upper bound `0.972912750`; the present result applies to arbitrary congruent packings with free rotations.
+This release (`v2.0.0`) is **100% self-contained** (source-only with no prebuilt binaries or build caches, zero hardcoded paths, zero external repo imports, and 100% of shipped files manifested in `SHA256SUMS.txt`).
 
-**Release Provenance (`RC3 -> v1.0.0`):** Relative to frozen audited RC3 (`tao_102b_rc3_verification.zip`, SHA-256 `e1c1a47612f1c32f2a68247fa09c474dd49fa02d9161cd6133afe67939753f0b`), `v1.0.0` updates only release identifiers, archive filename, Zenodo DOI, and GitHub URL in `paper/main.tex` and `README.md`, deterministically rebuilds `paper/main.pdf`, and regenerates `SHA256SUMS.txt`. All 35 remaining core files (`LICENSE`, `cert_102b_record.json`, `cert_102b_record.h`, `certify_102b_tm3.cpp`, `gen_recentered_102b.py`, `verify_exact_102b_record.py`, `verify_shards_102b.py`, `paper/references.bib`, all 12 `lean_bundle/` files, and all 15 `logs_rc1/` files) are 100% SHA-256 byte-identical to RC3.
+**Release Provenance (`RC3 -> v2.0.0`):** Relative to the frozen audited `RC3` verification archive (`tao_102b_v2_rc3_verification.zip`, SHA-256 `097c8860dadd41387c4b0d4fb111466bf18ff2df0fb90291375ce3c213493c38`), `v2.0.0` updates only release metadata (version labels, GitHub URL/tag, Zenodo DOI, and platform-scope clarification) in `README.md` and `paper/tao_102b_v2_octahedra.tex`, rebuilds `paper/tao_102b_v2_octahedra.pdf`, and regenerates `SHA256SUMS.txt`. All 51 remaining manifested files — including all Lean 4 sources (`lean/`), all 22 proof/audit logs (`logs/`), both C++ certifiers, both headers, both JSON witnesses, `Makefile`, `LICENSE`, and all verification/test scripts — are 100% SHA-256 byte-identical to audited `RC3`.
 
-## Attribution & Original Contributions
+## Contents
 
-The zero-FMA `FE_UPWARD` 6D third-order Taylor-model C++ certifier (`certify_102b_tm3.cpp`) and both standalone Python verifier architectures (`verify_exact_102b_record.py`, `verify_shards_102b.py`) are adapted from Chucheng Xiang's MIT-licensed software release:
+- **Witnesses & Headers:**
+  - `cert_102b_f4_record_d0.json` — Exact-$\mathbb{Q}$ 8-block, 119-pivot ($E_3 + F_4$, spin $\ell \le 4$) PSD witness & 42-group canonical polynomial
+  - `oh_f4_fold_exact.json` — Exact-$\mathbb{Q}$ $46 \to 42$ $F_4 \to E_3$ folding table
+  - `cert_102b_f4_record_d0.h`, `cert_102b_f4_record_bulk_eps01.h` — Outward-rounded, slab-midpoint recentered C++ headers (reproducible byte-identically via `gen_recentered_102b.py`)
+- **Symbolic, Exact-$\mathbb{Q}$, Quadrature, Coverage & Mutation Verifiers:**
+  - `verify_exact_102b_f4.py` — Zero-dependency (Python stdlib only) 7-gate exact-$\mathbb{Q}$ verifier with strict full-file canonical header grammar, Machin $\pi^3$ lower bound, exact `SQRT2_M1_IV`/`T_OH_HI` checks, and explicit $(p,q)$ symmetry assertions
+  - `prove_oh_f4_fold_symbolic.py` — 100% zero-sampling symbolic polynomial proof in $\mathbb{Z}[u_1,u_2,u_3,t_1,t_2,t_3]$ of all 46 $F_4 \to E_3$ fold identities and all 10 $E_3$ reductions
+  - `verify_2chart_collar_coverage.py` — Zero-dependency constructive 2-chart collar coverage, degenerate tie-case, and zero-overlap-leakage audit
+  - `verify_quadrature_crosscheck.py` — Independent $22^3$-node Gauss–Hermite quadrature cross-check of the matrix-coefficient Gram form ($< 10^{-11}$ bound relative error, $< 10^{-9}$ scaled pose error across 10 poses) + Machin $\pi^3$ derivation
+  - `audit_fma.py` — Disassembly zero-FMA auditor (`x86_64`, `AArch64`/SVE, `POWER`, `s390x`, `RISC-V` scalar/vector, and libm `fma` calls; zero `fmax`/`fmaxnm` false positives; 40 synthetic unit tests)
+  - `test_soundness_collar.cpp`, `test_soundness_bulk.cpp` — External `#include`-harnesses compiling directly against the unmodified `certify_102b_collar.cpp` and `certify_102b_bulk.cpp` sources, verifying all 27 collar and 29 bulk TM/radial/TM1/pruner/domain paths (including straddling-surface overlap/facet guards and S-lemma exercise with `slem_verified >= 50`)
+  - `test_negative_controls.py` — 49 adversarial negative controls & compiled C++ mutation guards (header/log/CLI/FMA bypasses, 5 startup-audit mutations, all 9 collar sibling mutations, and all 16 bulk sibling mutations — for the listed mutations)
+  - `verify_full_cert_logs_102b.py` — Hardened proof-log, hex-overlap, binary-tree identity, and runtime `bin_sha256` provenance auditor
+  - `verify_all.py` — Master verification orchestrator (compiles temporary binaries automatically if absent, leaving the source tree clean)
+- **Hardened Hardware `FE_UPWARD` C++17 Certifiers & Build:**
+  - `certify_102b_collar.cpp`, `certify_102b_bulk.cpp` — Zero-FMA hardware-directed `FE_UPWARD` TM3 certifiers with runtime IEEE-754 rounding self-tests, built-in startup audits, strict CLI parsing, in-binary `__int128` tree accounting, and runtime self-hashed `bin_sha256` provenance
+  - `Makefile`, `run_full_cert_102b_v2.sh` — Portable build & full 15-run certification runner
+- **Certification Proof Logs (`logs/`):**
+  - All 15 hardened certification logs (`collar_FV.log`, `collar_EE_pos.log`, `collar_EE_neg.log`, `slab_0.log`–`slab_11.log`), totaling `6,364,839,288` branch-and-bound nodes (`uncert=0`, `tree_ok=1` everywhere), plus `FMA_*.log`, `EXACT_VERIFY.log`, `COLLAR_COVERAGE_AUDIT.log`, and `FULL_LOG_AUDIT.log`.
+- **Formal Verification & Manuscript:**
+  - `lean/` — Pure Lean 4 (`v4.33.1`, zero Mathlib, zero `sorry`, standard axioms only, verified by `leanchecker`) formalizing Bareiss soundness, positive definiteness of all 8 integer PSD blocks (119/119 pivots), the exact rational bound formula from the shipped Gram constants and $v_0$, the exact rational Machin partial-sum and ceiling/Dostert/v1.0.0 inequalities ($\le 0.972854901 < 0.972912750 < 0.979959080$), the `SQRT2_M1_IV` rational enclosure, and the rational collar-to-bulk seam inequality $3(1.165)^2 < 4(1.01)^2$. (Analytic convergence of Machin's series for $\pi$, the positive-type theorem, Gaussian contraction/folding, and interval $P < 0$ certification are verified by the complementary paper, symbolic, quadrature, and C++ layers.)
+  - `paper/tao_102b_v2_octahedra.tex` & `paper/tao_102b_v2_octahedra.pdf` — Complete referee-grade manuscript including full proofs of the 2-chart zero-inflation collar coverage theorem and bulk geometric reductions.
 
-- **Upstream source:** Chucheng Xiang, `dodecahedron-packing-bounds`, `proof_s28_s5`, `v1.0.0`, commit `8ee13e80c7379ed272e8237c00f8a4f1a500e9bd` (`https://github.com/xccElephant/dodecahedron-packing-bounds/tree/8ee13e80c7379ed272e8237c00f8a4f1a500e9bd/proof_s28_s5`).
-- Xiang's MIT copyright notice (`Copyright (c) 2026 Chucheng Xiang`) is preserved verbatim in `LICENSE` and in the adapted source headers.
+## Execution Provenance & Platform Scope
 
-**Our original contributions in this package:**
-1. Exact-$\mathbb{Q}$ multi-spin $O_h$ Legendre harmonic kernel family (`S0`–`S3`, 59 basis functions including the degree-8 octahedral invariant $I_8$ and degree-7 spin-1 covariants, folding 486 symmetric pairs into 42 canonical invariants) and sealed record witness `cert_102b_record.json` (`59/59` strictly positive exact rational `LDL^T` pivots).
-2. Exact-$\mathbb{Q}$ dyadic near-midpoint radial re-centering across 11 contiguous finite slabs (`10,626` outward-rounded intervals) plus exact reciprocal tail `tau = 1/r` covering `[5.50, +inf)`.
-3. Exact `2,304x` fundamental domain reduction (`(O_h x O_h)^+` + pair-exchange symmetry `I_4(u) <= I_4(v)`), implicit-function analytic-center `TM1` overlap witness, and two-sided `FE_UPWARD` linear-combination contact-boundary pruner, hardened with full `tm_guard` runtime checks and SHA-256 log provenance binding.
-4. Standalone pure-`Init` Lean 4.34.1 verification kernel (`lean_bundle/`, zero Mathlib, zero `sorry`, zero `native_decide`, replayed with `leanchecker -v --fresh Tao102b`, 30 audited theorems) certifying all `59/59` Bareiss `LDL^T` pivots, harmonicity and Bombieri reproducing identities, exact factor-2 Gaussian rescaling identity, rational volume factor `4/3`, rational comparison for $\pi^{3/2}$, analytic inner-overlap junction, and strict numerical inequality chain (with honest $\mathbb{Q} \to \mathbb{R}$ scope documented in `paper/main.tex` Remark 4).
+- **Actual execution environment:** All 15 shipped certification logs in `logs/` were produced on **Apple Silicon (`arm64`, macOS, Apple Clang)** across two Mac Studios:
+  - Primary host (`logs/FMA_COLLAR.log`, `logs/FMA_BULK.log`): `collar_FV`, `collar_EE_pos`, `collar_EE_neg`, `slab_0`–`slab_3`, `slab_9`–`slab_11`.
+  - Secondary host `studio64` (`logs/FMA_BULK_S64.log`): `slab_4`–`slab_8`, compiled from the identical unmodified `certify_102b_bulk.cpp` and `cert_102b_f4_record_bulk_eps01.h` (producing a distinct zero-FMA `arm64` executable SHA-256 whose disassembly is recorded in `logs/FMA_BULK_S64.log` and cross-checked by `verify_full_cert_logs_102b.py`).
+- **Immutability of audited binaries vs. external soundness harnesses:** The shipped 15 logs were generated by the exact unmodified `certify_102b_collar.cpp` and `certify_102b_bulk.cpp` sources; `test_soundness_collar.cpp`, `test_soundness_bulk.cpp`, and `test_negative_controls.py` independently `#include` and audit those exact unmodified sources across all 27 collar and 29 bulk code paths without altering a single byte of the production certifiers.
+- **Verification & platform scope:** Lean 4 (`lean/`, zero `sorry`, `leanchecker`, standard axioms only) verifies the algebraic core (Bareiss soundness, PSD of all 8 integer blocks / 119 pivots, exact rational bound formula and Machin partial-sum inequalities, `SQRT2_M1_IV` enclosure, and collar-to-bulk seam inequality). All 15 full interval certification logs (`6,364,839,288` nodes) were generated on Apple Silicon (`arm64`, macOS, Apple Clang) and independently audited on Linux x86_64 via their logs, complemented on Linux x86_64 by a full GCC replay of `slab_9` (`3.50` to `4.20`) and 8 GCC/Clang spot checks across collar and bulk branches. Check FMA imports in the symbol table as well as native instructions. The separate Linux checks do not constitute a full fresh Linux recomputation of all 15 interval trees, and macOS vs. Linux Tectonic PDF builds are locally deterministic on each platform rather than claimed byte-identical across platforms.
 
-## Archive Contents (`tao_102b_v1_0_0_verification.zip`: 39 files; 38 entries in `SHA256SUMS.txt`)
-
-- `cert_102b_record.json` — Exact-$\mathbb{Q}$ sealed 4-block PSD witness (`DEN = 10^28`, `sa = 11/8`, `eps = 17/4000`).
-- `cert_102b_record.h` — Exact-$\mathbb{Q}$ outward-rounded raw + 11-slab near-midpoint re-centered C++ header.
-- `gen_recentered_102b.py` — Standalone zero-dependency, zero-`assert` exact-$\mathbb{Q}$ header generator (rejects `-O`/`-OO`); regenerates `cert_102b_record.h` byte-for-byte.
-- `certify_102b_tm3.cpp` — Zero-FMA `FE_UPWARD` 6D `TM3` certifier (`FMA_CNT = 0`, `tm_guard` hardened).
-- `verify_exact_102b_record.py` — Standalone zero-dependency, zero-`assert` exact-$\mathbb{Q}$ verifier (rejects `-O`/`-OO`).
-- `verify_shards_102b.py` — Standalone zero-dependency, zero-`assert` IEEE-754 hex slab-chain & SHA-256 provenance verifier (rejects `-O`/`-OO`).
-- `logs_rc1/` — Unchanged RC1 production certification logs (`slab_0.log` .. `slab_11.log`), `RUN_PROVENANCE.json`, `EXACT_VERIFY.log`, and `SLAB_SUMMARY.log`.
-- `lean_bundle/` — Pure-`Init` Lean 4.34.1 kernel (`Tao102b`), `check_axioms.lean` (30 theorems), and `lean_link_102b.py`.
-- `paper/` — Tectonic 0.17.0 manuscript (`main.tex`, `references.bib`, reproducible 0-warning `main.pdf`).
-- `LICENSE` & `SHA256SUMS.txt` (38 entries covering every file except `SHA256SUMS.txt` itself).
-
-## Clean-Unpack Verification Commands
-
-Use Python 3.12 or newer for the header generator. Run the commands from the root of the unpacked archive. The Lean theorem on packing density assumes the analytic and interval bound. Steps 1–4 check the archived inputs and logs. To repeat the interval calculation, use the commands following step 5.
+## Quick Verification Commands
 
 ```bash
-# 1. Verify cryptographic checksums (38/38 OK for 39-file archive)
+# 1. Verify manifest integrity (100% of shipped files)
 shasum -a 256 -c SHA256SUMS.txt
 
-# 2. Verify all 5/5 exact-Q certificate & header gates (stdlib only, rejects -O/-OO)
-python3 -I verify_exact_102b_record.py cert_102b_record.json cert_102b_record.h
+# 2. Clean build, zero-FMA audit, external soundness harnesses, and 49 mutation suite
+make clean && make all test-soundness verify-exact verify-coverage test-neg
+# Optional symbol-table FMA import check (ELF: also run `nm -D -u`):
+# nm -u certify_102b_f4_collar certify_102b_f4_bulk | grep -E '(^|[[:space:]])_*fma' || echo "NO DIRECT FMA IMPORTS"
 
-# 2b. Optional: regenerate cert_102b_record.h from scratch and verify byte-identity
-python3 -I gen_recentered_102b.py cert_102b_record.json /tmp/cert_102b_regen.h \
-  --slabs 1.159:1.35,1.35:1.55,1.55:1.75,1.75:1.95,1.95:2.15,2.15:2.40,2.40:2.70,2.70:3.05,3.05:3.50,3.50:4.20,4.20:5.50
-cmp cert_102b_record.h /tmp/cert_102b_regen.h && rm -f /tmp/cert_102b_regen.h
+# 3. Symbolic zero-sampling fold proof + 22^3 Gauss-Hermite quadrature cross-check
+SYM_PY=/path/to/python-with-sympy-numpy make verify-fold verify-quadrature
 
-# 3. Verify all 12/12 zero-ULP-gap slabs, binary-tree conservation, and SHA-256 provenance
-#    (Note: verify_shards_102b.py verifies live JSON/header/C++ hashes and slab logs;
-#     the recorded binary hash and FMA count in RUN_PROVENANCE.json are self-reported —
-#     re-verify by compiling and running the fail-closed FMA gate in step 5 below.)
-python3 -I verify_shards_102b.py cert_102b_record.json logs_rc1 cert_102b_record.h certify_102b_tm3.cpp
+# 4. Full one-command verification including all 15 shipped logs
+SYM_PY=/path/to/python-with-sympy-numpy make verify-all
 
-# 4. Verify Lean 4.34.1 JSON link, clean build, fresh kernel replay, and axioms (30/30)
-python3 -I lean_bundle/lean_link_102b.py cert_102b_record.json lean_bundle/Tao102b/Cert102b.lean
-(cd lean_bundle && lake --wfail build && lake env leanchecker -v --fresh Tao102b && lake env lean check_axioms.lean)
+# 5. Formal Lean 4 build + axiom audit + leanchecker
+make lean
 
-# 5. Recompile certifier & run fail-closed FMA_CNT = 0 audit
-#    (Note: the recorded arm64 binary hash bbe3304d... in RUN_PROVENANCE.json is toolchain-
-#     and output-path-specific to Apple clang 21.0.0 with an absolute -o .../certify_102b_record
-#     path; referees on any platform should compile fresh and verify FMA == 0 below.)
-set -euo pipefail
-HDR_SHA=$(shasum -a 256 cert_102b_record.h | awk '{print $1}')
-SRC_SHA=$(shasum -a 256 certify_102b_tm3.cpp | awk '{print $1}')
-clang++ -O2 -std=c++17 -frounding-math -ffp-contract=off -pthread \
-  -DCERT_HEADER=\"cert_102b_record.h\" \
-  -DCERT_HDR_SHA256=\"$HDR_SHA\" -DCERT_SRC_SHA256=\"$SRC_SHA\" \
-  certify_102b_tm3.cpp -o certify_102b_record
-objdump -d certify_102b_record > dis.txt
-INS=$(grep -Ec '^[[:space:]]*[0-9a-f]+:' dis.txt || true)
-MUL=$(grep -Eic '\b(fmul|v?mul[sp]d)\b' dis.txt || true)
-FMA=$(grep -Eic '\b(v?f(n?m(add|sub)|mla|mls)[a-z0-9.]*)\b' dis.txt || true)
-if [ "$INS" -gt 5000 ] && [ "$MUL" -gt 0 ] && [ "$FMA" -eq 0 ]; then
-  echo "FMA_CNT=0 OK ($INS insns, $MUL FP multiplies)"
-else
-  echo "FMA AUDIT FAILED (INS=$INS, MUL=$MUL, FMA=$FMA)"; exit 1
-fi
-rm -f dis.txt
+# 6. Rebuild PDF manuscript
+make paper
 ```
 
-
-## Independent interval replay
-
-After step 5, run these Bash commands in the same directory. The thread count can be reduced. These commands produce fresh logs separately from the archived Apple logs.
-
+Full 15-run certification replay from scratch (3 collar charts + 12 bulk slabs):
 ```bash
-set -euo pipefail
-mkdir -p local_replay
-r=(1.159 1.35 1.55 1.75 1.95 2.15 2.40 2.70 3.05 3.50 4.20 5.50)
-for i in {0..10}; do
-  ./certify_102b_record "${r[i]}" "${r[i+1]}" --threads 8 >"local_replay/slab_${i}.log"
-done
-./certify_102b_record --tail 5.50 --threads 8 >local_replay/slab_11.log
+THREADS=12 CXX=c++ ./run_full_cert_102b_v2.sh logs_cert
 ```
 
-Record your compiler, flags, binary hash, FMA audit and thread count separately. Check the resulting PASS status, all 640 roots per slab, hex endpoints, tree counters and provenance against the archived logs. Timing, thread counts and the resulting binary hash may differ.
+## License
+
+Dual-licensed: MIT License for all code, scripts, data, and Lean 4 formalization; CC BY 4.0 for the manuscript text and tables. See `LICENSE`.
